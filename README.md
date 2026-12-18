@@ -40,7 +40,7 @@ Open `tests/browser-smoke.html` directly or serve the repository and open it. It
 
 ### Source checks
 
-Run `node tests/source-check.js` to verify the minimal layout constraints: FAQ removed, old marketing copy removed, and no soft radial background.
+Run `node tests/source-check.js` to verify the minimal layout constraints (FAQ removed, old marketing copy removed, no soft radial background) and `node tests/grid-layout.js` to verify complete square grid cells without edge gaps or slivers.
 
 ## Files
 
@@ -52,6 +52,9 @@ Run `node tests/source-check.js` to verify the minimal layout constraints: FAQ r
 - `vendor/jspdf.umd.min.js` — vendored jsPDF 2.5.1 for offline/static use
 - `tests/browser-smoke.html` — dependency-free browser smoke test
 - `tests/source-check.js` — checks the minimal design constraints
+- `tests/grid-layout.js` — checks complete, square, closed grid cells at non-divisible sizes
+
+Grid layouts fit a whole number of square cells inside the usable area and center the resulting closed grid. This avoids both open cells at the right/bottom edges and thin sliver cells when spacing does not divide the area evenly.
 
 ## Deployment
 

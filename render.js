@@ -110,24 +110,40 @@
     };
   }
 
+  function getGridMetrics(area, spacing) {
+    const safeSpacing = Math.max(0.1, Number(spacing) || 5);
+    const cols = Math.max(1, Math.floor((area.width + 1e-6) / safeSpacing));
+    const rows = Math.max(1, Math.floor((area.height + 1e-6) / safeSpacing));
+    // Use one square cell size that fits both axes, then center the complete grid
+    // inside the usable area. This keeps every outer cell closed (no slivers).
+    const cell = Math.min(area.width / cols, area.height / rows);
+    const gridW = cell * cols;
+    const gridH = cell * rows;
+    return {
+      cols: cols,
+      rows: rows,
+      cell: cell,
+      x0: area.left + (area.width - gridW) / 2,
+      y0: area.top + (area.height - gridH) / 2,
+      x1: area.left + (area.width + gridW) / 2,
+      y1: area.top + (area.height + gridH) / 2,
+    };
+  }
+
   function drawGraph(renderer, state, pageW, pageH) {
     const area = getArea(state, pageW, pageH);
     const spacing = Number(state.spacing);
     const opts = { width: Number(state.lineWidth), color: state.color };
     if (area.width < 0 || area.height < 0) return;
 
-    // Draw only full-step grid lines. If spacing doesn't divide the area evenly,
-    // leave the leftover as margin space instead of creating a thin sliver cell.
-    const xCount = Math.floor((area.width + 1e-6) / spacing);
-    for (let i = 0; i <= xCount; i++) {
-      const x = area.left + i * spacing;
-      if (x <= area.right + 1e-6) renderer.line(x, area.top, x, area.bottom, opts);
+    const grid = getGridMetrics(area, spacing);
+    for (let i = 0; i <= grid.cols; i++) {
+      const x = grid.x0 + i * grid.cell;
+      renderer.line(x, grid.y0, x, grid.y1, opts);
     }
-
-    const yCount = Math.floor((area.height + 1e-6) / spacing);
-    for (let i = 0; i <= yCount; i++) {
-      const y = area.top + i * spacing;
-      if (y <= area.bottom + 1e-6) renderer.line(area.left, y, area.right, y, opts);
+    for (let j = 0; j <= grid.rows; j++) {
+      const y = grid.y0 + j * grid.cell;
+      renderer.line(grid.x0, y, grid.x1, y, opts);
     }
   }
 
@@ -138,15 +154,11 @@
     const color = state.color;
     if (area.width < 0 || area.height < 0) return;
 
-    // Draw only full-step points to avoid a thin sliver row/column at the edge.
-    const xCount = Math.floor((area.width + 1e-6) / spacing);
-    const yCount = Math.floor((area.height + 1e-6) / spacing);
-    for (let yi = 0; yi <= yCount; yi++) {
-      const y = area.top + yi * spacing;
-      if (y > area.bottom + 1e-6) break;
-      for (let xi = 0; xi <= xCount; xi++) {
-        const x = area.left + xi * spacing;
-        if (x > area.right + 1e-6) break;
+    const grid = getGridMetrics(area, spacing);
+    for (let j = 0; j <= grid.rows; j++) {
+      const y = grid.y0 + j * grid.cell;
+      for (let i = 0; i <= grid.cols; i++) {
+        const x = grid.x0 + i * grid.cell;
         renderer.dot(x, y, r, { color: color });
       }
     }
@@ -158,11 +170,12 @@
     const opts = { width: Number(state.lineWidth), color: state.color };
     if (area.width < 0 || area.height < 0) return;
 
-    // Draw only full-step lines to avoid a thin sliver row at the edge.
-    const yCount = Math.floor((area.height + 1e-6) / spacing);
-    for (let i = 0; i <= yCount; i++) {
-      const y = area.top + i * spacing;
-      if (y <= area.bottom + 1e-6) renderer.line(area.left, y, area.right, y, opts);
+    const rows = Math.max(1, Math.floor((area.height + 1e-6) / spacing));
+    // Fill the usable height exactly so the ruled area has no incomplete row.
+    const step = area.height / rows;
+    for (let i = 0; i <= rows; i++) {
+      const y = area.top + i * step;
+      renderer.line(area.left, y, area.right, y, opts);
     }
   }
 
