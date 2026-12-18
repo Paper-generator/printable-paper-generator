@@ -1,0 +1,107 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Browser smoke test</title>
+</head>
+<body>
+  <p>Browser smoke test for the printable paper generator.</p>
+  <pre id="results">running</pre>
+  <iframe id="app" src="../index.html" width="1200" height="800" title="App under test"></iframe>
+  <script>
+    (function () {
+      const results = document.getElementById("results");
+      const frame = document.getElementById("app");
+      const lines = [];
+      function assert(name, condition) {
+        if (!condition) throw new Error("FAIL: " + name);
+        lines.push("ok - " + name);
+      }
+      function fire(el, type) {
+        el.dispatchEvent(new Event(type, { bubbles: true }));
+      }
+      function finish(err) {
+        if (err) {
+          results.textContent = "FAIL\n" + lines.join("\n") + "\n" + err.message;
+          document.body.dataset.testStatus = "fail";
+        } else {
+          results.textContent = lines.join("\n") + "\nALL_BROWSER_TESTS_PASSED";
+          document.body.dataset.testStatus = "pass";
+        }
+      }
+      frame.addEventListener("load", function () {
+        setTimeout(async function () {
+          const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          try {
+            const d = frame.contentDocument;
+            const w = frame.contentWindow;
+            const canvas = d.getElementById("preview-canvas");
+
+            assert("jsPDF loaded", !!(w.jspdf && w.jspdf.jsPDF));
+            assert("presets loaded", !!w.PaperPresets);
+            assert("render loaded", !!w.PaperRender);
+            assert("canvas has pixels", canvas.width > 0 && canvas.height > 0);
+            assert("no initial form errors", d.getElementById("form-errors").hidden === true);
+
+            const type = d.getElementById("paperType");
+            type.value = "dot";
+            fire(type, "change");
+            await wait(50);
+            assert("paper type changed", type.value === "dot");
+            assert("dot spacing label", /Dot spacing/.test(d.querySelector("#spacing-row label").textContent));
+            assert("preview meta updated", /Dot|dot|210/.test(d.getElementById("preview-meta").textContent));
+
+            const pageSize = d.getElementById("pageSize");
+            pageSize.value = "letter";
+            fire(pageSize, "change");
+            await wait(50);
+            assert("letter page hint", /215\.9/.test(d.getElementById("page-size-hint").textContent));
+
+            const orientation = d.getElementById("orientation");
+            orientation.value = "landscape";
+            fire(orientation, "change");
+            await wait(50);
+            assert("landscape hint", /279\.4/.test(d.getElementById("page-size-hint").textContent));
+
+            const spacing = d.getElementById("spacing");
+            spacing.value = "0";
+            fire(spacing, "input");
+            await wait(50);
+            assert("invalid spacing shows error", d.getElementById("form-errors").hidden === false);
+            spacing.value = "5";
+            fire(spacing, "input");
+            spacing.dispatchEvent(new Event("focusout", { bubbles: true }));
+            await wait(50);
+            assert("valid spacing clears error", d.getElementById("form-errors").hidden === true);
+
+            const hw = d.getElementById("paperType");
+            hw.value = "handwriting";
+            fire(hw, "change");
+            await wait(50);
+            assert("handwriting controls visible", d.getElementById("handwriting-controls").hidden === false);
+            assert("spacing disabled for handwriting", d.getElementById("spacing").disabled === true);
+
+            const state = w.PaperPresets.sanitizeState({
+              paperType: "graph",
+              pageSize: "a4",
+              orientation: "portrait",
+              spacing: 5,
+              lineWidth: 0.2,
+              color: "#c8c8c8",
+              margin: { top: 10, right: 10, bottom: 10, left: 10 }
+            });
+            const pdf = w.PaperRender.renderToPdf(state, w.jspdf.jsPDF).output();
+            const match = /\/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]/.exec(pdf);
+            assert("PDF MediaBox present", !!match);
+            assert("PDF A4 size", match && Math.abs(parseFloat(match[3]) - 595.28) < 0.02 && Math.abs(parseFloat(match[4]) - 841.89) < 0.02);
+
+            finish(null);
+          } catch (err) {
+            finish(err);
+          }
+        }, 400);
+      });
+    })();
+  </script>
+</body>
+</html>

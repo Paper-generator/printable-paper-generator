@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <style>
+      .bg{fill:#f6f8f6}
+      .panel{fill:#ffffff;stroke:#d9e3db;stroke-width:2}
+      .ink{fill:#1f2a24;font-family:Georgia, 'Times New Roman', serif}
+      .muted{fill:#5f6f66;font-family:Arial, Helvetica, sans-serif}
+      .tag{fill:#eaf3ec;stroke:#cfe0d3}
+      .grid{stroke:#d3dfd6;stroke-width:1}
+      .grid-strong{stroke:#9fbea7;stroke-width:1.2}
+    </style>
+  </defs>
+  <rect width="1200" height="630" class="bg"/>
+  <circle cx="140" cy="40" r="220" fill="#e8f1ea"/>
+  <circle cx="1080" cy="120" r="180" fill="#f3f1ea"/>
+  <text x="90" y="120" font-size="24" class="muted" letter-spacing="4">FREE · NO UPLOAD</text>
+  <text x="90" y="190" font-size="68" class="ink">Printable Paper Generator</text>
+  <text x="90" y="240" font-size="30" class="muted">Graph, dot grid, lined, and handwriting paper.</text>
+  <text x="90" y="280" font-size="30" class="muted">Real-size PDF. Runs in your browser.</text>
+  <g transform="translate(720 120)">
+    <rect x="20" y="20" width="340" height="440" rx="6" fill="#dbe5de"/>
+    <rect x="0" y="0" width="340" height="440" rx="6" class="panel"/>
+    <g clip-path="url(#clip)">
+      <path class="grid" d="M30 0v440M60 0v440M90 0v440M120 0v440M150 0v440M180 0v440M210 0v440M240 0v440M270 0v440M300 0v440"/>
+      <path class="grid" d="M0 30h340M0 60h340M0 90h340M0 120h340M0 150h340M0 180h340M0 210h340M0 240h340M0 270h340M0 300h340M0 330h340M0 360h340M0 390h340"/>
+      <path class="grid-strong" d="M0 120h340M120 0v440" />
+    </g>
+    <defs><clipPath id="clip"><rect x="0" y="0" width="340" height="440" rx="6"/></clipPath></defs>
+  </g>
+  <g transform="translate(90 360)">
+    <rect class="tag" x="0" y="0" rx="18" width="120" height="44"/>
+    <text x="60" y="29" text-anchor="middle" font-size="20" class="muted" style="font-family:Arial">A4 / Letter</text>
+    <rect class="tag" x="136" y="0" rx="18" width="120" height="44"/>
+    <text x="196" y="29" text-anchor="middle" font-size="20" class="muted" style="font-family:Arial">1-page PDF</text>
+    <rect class="tag" x="272" y="0" rx="18" width="130" height="44"/>
+    <text x="337" y="29" text-anchor="middle" font-size="20" class="muted" style="font-family:Arial">mm margins</text>
+  </g>
+</svg>

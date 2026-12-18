@@ -1,0 +1,7 @@
+# Local planning input (not part of the deployed app)
+printable-paper-generator-mvp.md
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*.tmp
