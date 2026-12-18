@@ -36,7 +36,11 @@ node -e "const fs=require('fs'),vm=require('vm');global.window=global;vm.runInTh
 
 ### Browser smoke test
 
-Serve the repository and open `tests/browser-smoke.html`. It checks script loading, canvas rendering, live UI updates, validation messages, handwriting controls, and the A4 PDF MediaBox in Edge/Chrome.
+Open `tests/browser-smoke.html` directly or serve the repository and open it. It checks script loading, canvas rendering, live UI updates, validation messages, handwriting controls, and the A4 PDF MediaBox in Edge/Chrome. The test page is self-contained, so it does not need an iframe or a server.
+
+### Source checks
+
+Run `node tests/source-check.js` to verify the minimal layout constraints: FAQ removed, old marketing copy removed, and no soft radial background.
 
 ## Files
 
@@ -47,6 +51,7 @@ Serve the repository and open `tests/browser-smoke.html`. It checks script loadi
 - `presets.js` — page sizes, defaults, validation, filename
 - `vendor/jspdf.umd.min.js` — vendored jsPDF 2.5.1 for offline/static use
 - `tests/browser-smoke.html` — dependency-free browser smoke test
+- `tests/source-check.js` — checks the minimal design constraints
 
 ## Deployment
 

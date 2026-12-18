@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Printable Graph Paper Generator (A4/Letter) – Free, No Upload</title>
-  <meta name="description" content="Free printable paper generator for graph paper, dot grid, lined, and handwriting sheets. Customize size, margins, spacing, and color. Runs 100% in your browser. No upload.">
+  <meta name="description" content="Generate graph paper, dot grid, lined, and handwriting sheets in A4 or Letter. Set margins and spacing in millimeters, then download a real-size PDF. Runs locally in your browser.">
   <meta name="robots" content="index,follow">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://lepesito.github.io/printable-paper-generator/">
@@ -23,32 +23,34 @@
   <script defer src="./app.js"></script>
 </head>
 <body>
-  <div class="page-bg" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="#FBFDFB" stroke="#6A8F72"/>
-            <path d="M7 3v18M12 3v18M17 3v18M3 7h18M3 12h18M3 17h18" stroke="#8FB398" stroke-width="0.8"/>
-            <path d="M8 8h8v8H8z" fill="#EAF3EC" stroke="#5E8668"/>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#fff" stroke="#111"/>
+            <path d="M8 2.5v19M16 2.5v19M2.5 8h19M2.5 16h19" stroke="#c8c8c8" stroke-width="0.8"/>
+            <rect x="8" y="8" width="8" height="8" fill="#2f5bea"/>
           </svg>
         </div>
         <div>
-          <p class="eyebrow">Free tool · No account</p>
-          <h1 class="site-title">Printable Paper Generator</h1>
+          <p class="eyebrow">LOCAL / MM / PDF</p>
+          <h1 class="site-title">Paper Generator</h1>
         </div>
       </div>
-      <p class="site-tagline">Graph, dot grid, lined, and handwriting paper. Runs in your browser.</p>
+      <div class="header-meta" aria-hidden="true">
+        <span>A4</span>
+        <span>LETTER</span>
+        <span>1:1</span>
+      </div>
     </div>
   </header>
 
   <main class="wrap main-layout">
     <section class="panel controls-panel" aria-labelledby="controls-heading">
       <div class="panel-head">
-        <p class="panel-kicker">Customize</p>
-        <h2 id="controls-heading">Paper settings</h2>
-        <p class="panel-sub">Adjust the layout in millimeters. The preview and PDF use the same measurements.</p>
+        <p class="panel-kicker">01 / Setup</p>
+        <h2 id="controls-heading">Settings</h2>
       </div>
 
       <form id="controls-form" class="controls-form" novalidate>
@@ -89,22 +91,16 @@
             <input id="spacing" name="spacing" type="number" min="1" max="50" step="0.5" value="5" inputmode="decimal">
           </div>
           <div class="field">
-            <label for="lineWidth">Line / dot thickness (mm)</label>
+            <label for="lineWidth">Thickness (mm)</label>
             <input id="lineWidth" name="lineWidth" type="number" min="0.1" max="2" step="0.1" value="0.2" inputmode="decimal">
           </div>
         </div>
 
-        <div class="field-row">
-          <div class="field">
-            <label for="color">Line color</label>
-            <div class="color-inputs">
-              <input id="color" name="color" type="color" value="#c8c8c8" aria-label="Pick line color">
-              <input id="colorHex" name="colorHex" type="text" value="#c8c8c8" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Line color hex value">
-            </div>
-          </div>
-          <div class="field field-compact-note">
-            <span class="label-like">Tip</span>
-            <p class="muted small">Lighter colors are easier on the eyes when printing.</p>
+        <div class="field">
+          <label for="color">Color</label>
+          <div class="color-inputs">
+            <input id="color" name="color" type="color" value="#c8c8c8" aria-label="Pick line color">
+            <input id="colorHex" name="colorHex" type="text" value="#c8c8c8" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Line color hex value">
           </div>
         </div>
 
@@ -115,7 +111,7 @@
           <div class="uniform-row">
             <label class="checkbox-label">
               <input id="uniformMargin" type="checkbox" name="uniformMargin">
-              <span>Use same margin on all sides</span>
+              <span>Same on all sides</span>
             </label>
           </div>
           <div class="margin-grid">
@@ -148,17 +144,16 @@
                 <input id="lineHeight" name="lineHeight" type="number" min="4" max="40" step="0.5" value="10" inputmode="decimal">
               </div>
               <div class="field">
-                <label for="blockGap">Gap between blocks (mm)</label>
+                <label for="blockGap">Block gap (mm)</label>
                 <input id="blockGap" name="blockGap" type="number" min="0" max="30" step="0.5" value="8" inputmode="decimal">
               </div>
             </div>
             <div class="field">
               <div class="label-row">
-                <label for="midlineRatio">Midline position</label>
+                <label for="midlineRatio">Midline</label>
                 <span class="value-badge" id="midlineRatioValue">50%</span>
               </div>
               <input id="midlineRatio" name="midlineRatio" type="range" min="20" max="80" step="1" value="50">
-              <p class="muted small">Controls where the dashed guide line sits inside each writing block.</p>
             </div>
           </fieldset>
         </div>
@@ -168,22 +163,17 @@
         <div class="actions">
           <button type="button" class="btn btn-primary" id="downloadBtn">
             <span class="btn-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             Download PDF
           </button>
-          <button type="button" class="btn btn-secondary" id="printBtn">
-            <span class="btn-icon" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M7 8V4h10v4M7 17h10v3H7v-3Zm-2-9h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-2v-2H7v2H5a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            </span>
-            Print
-          </button>
+          <button type="button" class="btn btn-secondary" id="printBtn">Print</button>
           <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
         </div>
 
         <p class="privacy-note">
           <span class="privacy-dot" aria-hidden="true"></span>
-          Generated locally in your browser. No files uploaded.
+          Local only. No upload.
         </p>
       </form>
     </section>
@@ -191,8 +181,8 @@
     <section class="panel preview-panel" aria-labelledby="preview-heading">
       <div class="panel-head preview-head">
         <div>
-          <p class="panel-kicker">Preview</p>
-          <h2 id="preview-heading">What you’ll print</h2>
+          <p class="panel-kicker">02 / Output</p>
+          <h2 id="preview-heading">Preview</h2>
         </div>
         <p class="preview-meta" id="preview-meta">A4 portrait · 210 × 297 mm</p>
       </div>
@@ -202,67 +192,16 @@
           <canvas id="preview-canvas" class="preview-canvas" width="595" height="842" aria-label="Paper preview" role="img"></canvas>
         </div>
       </div>
-      <p class="preview-footnote">Preview is scaled to fit your screen. The downloaded PDF uses the real page size.</p>
+      <p class="preview-footnote">Screen view is scaled. PDF export is 1:1.</p>
     </section>
   </main>
 
-  <section class="wrap info-sections" aria-label="More information">
-    <article class="info-card">
-      <h2>How it works</h2>
-      <ol class="steps">
-        <li>Choose a paper type and page size.</li>
-        <li>Adjust spacing, margins, and color in millimeters.</li>
-        <li>Download a real-size PDF or print it directly.</li>
-      </ol>
-      <p class="muted">Everything is generated on your device. There’s no upload, no account, and no database.</p>
-    </article>
-
-    <article class="info-card">
-      <h2>Paper types included</h2>
-      <ul class="checklist">
-        <li><strong>Graph paper</strong> for math, engineering, and layouts.</li>
-        <li><strong>Dot grid</strong> for bullet journaling and design sketches.</li>
-        <li><strong>Lined paper</strong> for notes and lists.</li>
-        <li><strong>Handwriting paper</strong> with a dashed midline guide.</li>
-      </ul>
-    </article>
-
-    <article class="info-card info-card-wide">
-      <h2>FAQ</h2>
-      <div class="faq">
-        <details>
-          <summary>Is it really generated in my browser?</summary>
-          <p>Yes. The preview is drawn on a canvas and the PDF is created locally using JavaScript. Your settings never leave your device.</p>
-        </details>
-        <details>
-          <summary>Will the PDF match the preview?</summary>
-          <p>Yes. Both use the same drawing logic and the same measurements in millimeters, so the PDF matches the preview at real size.</p>
-        </details>
-        <details>
-          <summary>Which sizes are supported?</summary>
-          <p>The MVP supports A4 (210 × 297 mm) and US Letter (8.5 × 11 in). You can print in portrait or landscape.</p>
-        </details>
-        <details>
-          <summary>Why does my printer add extra margins?</summary>
-          <p>Some printers enforce a non-printable area. For the most accurate result, download the PDF and set your printer scaling to “Actual size” or 100%.</p>
-        </details>
-      </div>
-    </article>
-  </section>
-
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <p><strong>Printable Paper Generator</strong> — free, static, and private.</p>
-      <p class="footer-links">
-        <span>No upload</span>
-        <span aria-hidden="true">·</span>
-        <span>No database</span>
-        <span aria-hidden="true">·</span>
-        <span>Made for real-size printing</span>
-      </p>
+      <span>LOCAL</span>
+      <span>MM UNITS</span>
+      <span>1:1 PDF</span>
     </div>
   </footer>
 </body>
 </html>
-
-
