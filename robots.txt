@@ -1,4 +1,5 @@
 ﻿User-agent: *
 Allow: /
 
-Sitemap: https://lepesito.github.io/printable-paper-generator/sitemap.xml
+Sitemap: https://paper-generator.github.io/printable-paper-generator/sitemap.xml
+

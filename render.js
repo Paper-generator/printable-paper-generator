@@ -121,11 +121,21 @@
       const x = area.left + i * spacing;
       if (x <= area.right + 1e-6) renderer.line(x, area.top, x, area.bottom, opts);
     }
+    // Close the grid at the right margin when spacing doesn't land exactly on it.
+    const lastX = area.left + xCount * spacing;
+    if (area.right - lastX > 0.01) {
+      renderer.line(area.right, area.top, area.right, area.bottom, opts);
+    }
 
     const yCount = Math.floor((area.height + 1e-6) / spacing);
     for (let i = 0; i <= yCount; i++) {
       const y = area.top + i * spacing;
       if (y <= area.bottom + 1e-6) renderer.line(area.left, y, area.right, y, opts);
+    }
+    // Close the grid at the bottom margin when spacing doesn't land exactly on it.
+    const lastY = area.top + yCount * spacing;
+    if (area.bottom - lastY > 0.01) {
+      renderer.line(area.left, area.bottom, area.right, area.bottom, opts);
     }
   }
 
@@ -138,13 +148,17 @@
 
     const xCount = Math.floor((area.width + 1e-6) / spacing);
     const yCount = Math.floor((area.height + 1e-6) / spacing);
-    for (let yi = 0; yi <= yCount; yi++) {
-      const y = area.top + yi * spacing;
-      if (y > area.bottom + 1e-6) break;
-      for (let xi = 0; xi <= xCount; xi++) {
-        const x = area.left + xi * spacing;
-        if (x > area.right + 1e-6) break;
-        renderer.dot(x, y, r, { color: color });
+    const xs = [];
+    for (let xi = 0; xi <= xCount; xi++) xs.push(area.left + xi * spacing);
+    if (area.right - (area.left + xCount * spacing) > 0.01) xs.push(area.right);
+    const ys = [];
+    for (let yi = 0; yi <= yCount; yi++) ys.push(area.top + yi * spacing);
+    if (area.bottom - (area.top + yCount * spacing) > 0.01) ys.push(area.bottom);
+
+    for (let yi = 0; yi < ys.length; yi++) {
+      const y = ys[yi];
+      for (let xi = 0; xi < xs.length; xi++) {
+        renderer.dot(xs[xi], y, r, { color: color });
       }
     }
   }
@@ -159,6 +173,11 @@
     for (let i = 0; i <= yCount; i++) {
       const y = area.top + i * spacing;
       if (y <= area.bottom + 1e-6) renderer.line(area.left, y, area.right, y, opts);
+    }
+    // Close at the bottom margin when spacing doesn't land exactly on it.
+    const lastY = area.top + yCount * spacing;
+    if (area.bottom - lastY > 0.01) {
+      renderer.line(area.left, area.bottom, area.right, area.bottom, opts);
     }
   }
 

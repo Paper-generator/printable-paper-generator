@@ -55,4 +55,5 @@ Run `node tests/source-check.js` to verify the minimal layout constraints: FAQ r
 
 ## Deployment
 
-GitHub Pages is configured to serve this repository from the `main` branch root. The public URL is `https://lepesito.github.io/printable-paper-generator/`.
+GitHub Pages is configured to serve this repository from the `main` branch root. The public URL is `https://paper-generator.github.io/printable-paper-generator/`.
+
