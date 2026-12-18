@@ -17,12 +17,18 @@
     margin: { top: 10, right: 10, bottom: 10, left: 10 },
     lineWidth: 0.2,
     color: "#c8c8c8",
+    gridMode: "spacing",
+    cols: 38,
+    rows: 55,
   };
 
   const DEFAULTS = {
     graph: Object.assign({}, BASE, {
       paperType: "graph",
       spacing: 5,
+      gridMode: "spacing",
+      cols: 38,
+      rows: 55,
       margin: { top: 10, right: 10, bottom: 10, left: 10 },
       lineWidth: 0.2,
       color: "#c8c8c8",
@@ -31,6 +37,9 @@
     dot: Object.assign({}, BASE, {
       paperType: "dot",
       spacing: 5,
+      gridMode: "spacing",
+      cols: 38,
+      rows: 55,
       margin: { top: 10, right: 10, bottom: 10, left: 10 },
       lineWidth: 0.3,
       color: "#b5b5b5",
@@ -53,6 +62,12 @@
       handwriting: { lineHeight: 10, midlineRatio: 0.5, blockGap: 8 },
     }),
   };
+
+  const COUNT_LIMITS = { colsMin: 1, colsMax: 200, rowsMin: 1, rowsMax: 300 };
+
+  function supportsCountMode(paperType) {
+    return paperType === "graph" || paperType === "dot";
+  }
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -115,9 +130,21 @@
       }
     }
 
-    const spacing = Number(state.spacing);
-    if (!Number.isFinite(spacing) || spacing < 1 || spacing > 50) {
-      errors.spacing = "Spacing must be between 1 and 50 mm.";
+    const countMode = state.gridMode === "count" && supportsCountMode(state.paperType);
+    if (countMode) {
+      const cols = Number(state.cols);
+      if (!Number.isFinite(cols) || !Number.isInteger(cols) || cols < COUNT_LIMITS.colsMin || cols > COUNT_LIMITS.colsMax) {
+        errors.cols = "Squares wide must be a whole number between " + COUNT_LIMITS.colsMin + " and " + COUNT_LIMITS.colsMax + ".";
+      }
+      const rows = Number(state.rows);
+      if (!Number.isFinite(rows) || !Number.isInteger(rows) || rows < COUNT_LIMITS.rowsMin || rows > COUNT_LIMITS.rowsMax) {
+        errors.rows = "Squares tall must be a whole number between " + COUNT_LIMITS.rowsMin + " and " + COUNT_LIMITS.rowsMax + ".";
+      }
+    } else {
+      const spacing = Number(state.spacing);
+      if (!Number.isFinite(spacing) || spacing < 1 || spacing > 50) {
+        errors.spacing = "Spacing must be between 1 and 50 mm.";
+      }
     }
 
     const lineWidth = Number(state.lineWidth);
@@ -169,6 +196,11 @@
 
     s.spacing = clamp(Number(s.spacing), 1, 50);
     if (!Number.isFinite(s.spacing)) s.spacing = base.spacing;
+    s.gridMode = s.gridMode === "count" && supportsCountMode(s.paperType) ? "count" : "spacing";
+    s.cols = clamp(Math.round(Number(s.cols)), COUNT_LIMITS.colsMin, COUNT_LIMITS.colsMax);
+    if (!Number.isFinite(s.cols)) s.cols = base.cols;
+    s.rows = clamp(Math.round(Number(s.rows)), COUNT_LIMITS.rowsMin, COUNT_LIMITS.rowsMax);
+    if (!Number.isFinite(s.rows)) s.rows = base.rows;
     s.lineWidth = clamp(Number(s.lineWidth), 0.1, 2);
     if (!Number.isFinite(s.lineWidth)) s.lineWidth = base.lineWidth;
     s.color = normalizeHexColor(s.color, base.color);
@@ -196,7 +228,20 @@
     const size = state.pageSize || "a4";
     const orient = state.orientation === "landscape" ? "landscape" : "portrait";
     const parts = [type, size, orient];
-    if (type !== "handwriting") {
+    if (type === "graph" || type === "dot") {
+      if (state.gridMode === "count") {
+        const cols = Number(state.cols);
+        const rows = Number(state.rows);
+        if (Number.isFinite(cols) && Number.isFinite(rows)) {
+          parts.push(Math.round(cols) + "x" + Math.round(rows));
+        }
+      } else {
+        const spacing = Number(state.spacing);
+        if (Number.isFinite(spacing)) {
+          parts.push(String(spacing).replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1") + "mm");
+        }
+      }
+    } else if (type === "lined") {
       const spacing = Number(state.spacing);
       if (Number.isFinite(spacing)) {
         parts.push(String(spacing).replace(/\.0+$/, "").replace(/(\.\d*?)0+$/, "$1") + "mm");
@@ -212,6 +257,8 @@
     PAGE_SIZES: PAGE_SIZES,
     PAPER_TYPES: PAPER_TYPES,
     DEFAULTS: DEFAULTS,
+    COUNT_LIMITS: COUNT_LIMITS,
+    supportsCountMode: supportsCountMode,
     getDefaults: getDefaults,
     getPageDimensions: getPageDimensions,
     clamp: clamp,

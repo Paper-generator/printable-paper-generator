@@ -14,10 +14,35 @@
   <pre id="results">running</pre>
 
   <form id="controls-form" novalidate>
-    <select id="paperType"><option value="graph">Graph</option><option value="dot">Dot</option><option value="lined">Lined</option><option value="handwriting">Handwriting</option></select>
-    <select id="pageSize"><option value="a4">A4</option><option value="letter">Letter</option></select>
-    <select id="orientation"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>
-    <input id="spacing" type="number" value="5">
+    <label><input type="radio" name="paperType" value="graph" checked> Graph</label>
+    <label><input type="radio" name="paperType" value="dot"> Dot</label>
+    <label><input type="radio" name="paperType" value="lined"> Lined</label>
+    <label><input type="radio" name="paperType" value="handwriting"> Handwriting</label>
+
+    <label><input type="radio" name="pageSize" value="a4" checked> A4</label>
+    <label><input type="radio" name="pageSize" value="letter"> Letter</label>
+    <label><input type="radio" name="orientation" value="portrait" checked> Portrait</label>
+    <label><input type="radio" name="orientation" value="landscape"> Landscape</label>
+
+    <fieldset id="grid-mode-wrap">
+      <label><input type="radio" name="gridMode" value="spacing" checked> By size</label>
+      <label><input type="radio" name="gridMode" value="count"> By square count</label>
+    </fieldset>
+
+    <div id="spacing-field">
+      <label for="spacing" id="spacing-label">Square size (mm)</label>
+      <input id="spacing" type="number" value="5">
+    </div>
+    <div id="cols-field" hidden>
+      <label for="cols">Squares wide</label>
+      <input id="cols" type="number" value="38">
+    </div>
+    <div id="rows-field" hidden>
+      <label for="rows">Squares tall</label>
+      <input id="rows" type="number" value="55">
+    </div>
+    <p id="grid-hint" hidden></p>
+
     <input id="lineWidth" type="number" value="0.2">
     <input id="color" type="color" value="#c8c8c8">
     <input id="colorHex" type="text" value="#c8c8c8">
@@ -26,12 +51,14 @@
     <input id="marginBottom" type="number" value="10">
     <input id="marginLeft" type="number" value="10">
     <input id="uniformMargin" type="checkbox">
-    <input id="lineHeight" type="number" value="10">
-    <input id="midlineRatio" type="range" value="50">
-    <span id="midlineRatioValue">50%</span>
-    <input id="blockGap" type="number" value="8">
-    <div id="handwriting-controls" hidden></div>
-    <div id="spacing-row"><label for="spacing">Grid spacing</label></div>
+
+    <div id="handwriting-controls" hidden>
+      <input id="lineHeight" type="number" value="10">
+      <input id="midlineRatio" type="range" value="50">
+      <span id="midlineRatioValue">50%</span>
+      <input id="blockGap" type="number" value="8">
+    </div>
+
     <div id="form-errors" hidden></div>
     <button type="button" id="downloadBtn">Download</button>
     <button type="button" id="printBtn">Print</button>
@@ -39,7 +66,11 @@
   </form>
   <p id="page-size-hint"></p>
   <p id="preview-meta"></p>
-  <select id="previewZoom"><option value="fit" selected>Fit</option><option value="1">100%</option><option value="2">200%</option></select>
+  <select id="previewZoom">
+    <option value="fit" selected>Fit</option>
+    <option value="1">100%</option>
+    <option value="2">200%</option>
+  </select>
   <div id="preview-stage" style="width:420px;padding:10px;border:1px solid #ccc;overflow:auto"><div class="paper-shadow"><canvas id="preview-canvas" width="595" height="842"></canvas></div></div>
 
   <script>
@@ -52,6 +83,14 @@
       }
       function fire(el, type) {
         el.dispatchEvent(new Event(type, { bubbles: true }));
+      }
+      function radio(name, value) {
+        return document.querySelector('input[name="' + name + '"][value="' + value + '"]');
+      }
+      function choose(name, value) {
+        const el = radio(name, value);
+        el.checked = true;
+        fire(el, "change");
       }
       function finish(err) {
         if (err) {
@@ -67,7 +106,7 @@
       }
 
       window.addEventListener("load", async function () {
-        await wait(50);
+        await wait(60);
         try {
           const canvas = document.getElementById("preview-canvas");
           assert("jsPDF loaded", !!(window.jspdf && window.jspdf.jsPDF));
@@ -75,57 +114,99 @@
           assert("render loaded", !!window.PaperRender);
           assert("canvas has pixels", canvas.width > 0 && canvas.height > 0);
           assert("no initial form errors", document.getElementById("form-errors").hidden === true);
+          assert("initial fit hint shown", document.getElementById("grid-hint").hidden === false && /squares/.test(document.getElementById("grid-hint").textContent));
 
-          const type = document.getElementById("paperType");
-          type.value = "dot";
-          fire(type, "change");
-          await wait(50);
-          assert("paper type changed", type.value === "dot");
-          assert("dot spacing label", /Dot spacing/.test(document.querySelector("#spacing-row label").textContent));
-          assert("preview meta updated", /Dot|dot|210/.test(document.getElementById("preview-meta").textContent));
+          choose("paperType", "dot");
+          await wait(80);
+          assert("paper type changed", radio("paperType", "dot").checked === true);
+          assert("dot spacing label", /Dot spacing/.test(document.getElementById("spacing-label").textContent));
+          assert("preview meta shows dot grid", /Dot grid/.test(document.getElementById("preview-meta").textContent));
 
-          const pageSize = document.getElementById("pageSize");
-          pageSize.value = "letter";
-          fire(pageSize, "change");
-          await wait(50);
+          choose("pageSize", "letter");
+          await wait(80);
           assert("letter page hint", /215\.9/.test(document.getElementById("page-size-hint").textContent));
 
-          const orientation = document.getElementById("orientation");
-          orientation.value = "landscape";
-          fire(orientation, "change");
-          await wait(50);
+          choose("orientation", "landscape");
+          await wait(80);
           assert("landscape hint", /279\.4/.test(document.getElementById("page-size-hint").textContent));
 
           const spacing = document.getElementById("spacing");
           spacing.value = "0";
           fire(spacing, "input");
-          await wait(50);
+          await wait(60);
           assert("invalid spacing shows error", document.getElementById("form-errors").hidden === false);
           spacing.value = "5";
           fire(spacing, "input");
           spacing.dispatchEvent(new Event("focusout", { bubbles: true }));
-          await wait(50);
+          await wait(80);
           assert("valid spacing clears error", document.getElementById("form-errors").hidden === true);
 
-          const hw = document.getElementById("paperType");
-          hw.value = "handwriting";
-          fire(hw, "change");
-          await wait(50);
+          choose("gridMode", "count");
+          await wait(80);
+          const cols = document.getElementById("cols");
+          const rows = document.getElementById("rows");
+          assert("count mode shows square count inputs", document.getElementById("cols-field").hidden === false && document.getElementById("rows-field").hidden === false);
+          assert("count mode hides spacing input", document.getElementById("spacing-field").hidden === true);
+          assert("count mode prefills counts from current size", Number(cols.value) > 0 && Number(rows.value) > 0);
+          cols.value = "20";
+          fire(cols, "input");
+          await wait(80);
+          rows.value = "30";
+          fire(rows, "input");
+          await wait(80);
+          assert("grid hint reflects chosen counts", /20 × 30/.test(document.getElementById("grid-hint").textContent));
+
+          cols.value = "0";
+          fire(cols, "input");
+          await wait(80);
+          assert("invalid square count shows error", document.getElementById("form-errors").hidden === false);
+          cols.value = "20";
+          fire(cols, "input");
+          cols.dispatchEvent(new Event("focusout", { bubbles: true }));
+          await wait(80);
+          assert("valid square count clears error", document.getElementById("form-errors").hidden === true);
+
+          choose("paperType", "handwriting");
+          await wait(80);
           assert("handwriting controls visible", document.getElementById("handwriting-controls").hidden === false);
-          assert("spacing disabled for handwriting", document.getElementById("spacing").disabled === true);
+          assert("handwriting hides grid sizing controls", document.getElementById("grid-mode-wrap").hidden === true && document.getElementById("spacing-field").hidden === true && document.getElementById("cols-field").hidden === true);
+
+          choose("paperType", "graph");
+          await wait(80);
+          choose("gridMode", "count");
+          await wait(80);
+          cols.value = "20";
+          fire(cols, "input");
+          rows.value = "30";
+          fire(rows, "input");
+          await wait(80);
 
           const zoom = document.getElementById("previewZoom");
           const stage = document.getElementById("preview-stage");
           zoom.value = "fit";
           fire(zoom, "change");
-          await wait(50);
+          await wait(80);
           const fitW = parseInt(canvas.style.width, 10);
           assert("fit renders within stage", fitW > 0 && fitW <= stage.clientWidth);
           zoom.value = "2";
           fire(zoom, "change");
-          await wait(50);
+          await wait(80);
           const zoomW = parseInt(canvas.style.width, 10);
           assert("200% zoom larger than fit", zoomW > fitW + 100);
+
+          const countState = window.PaperPresets.sanitizeState({
+            paperType: "graph",
+            pageSize: "a4",
+            orientation: "portrait",
+            gridMode: "count",
+            cols: 20,
+            rows: 30,
+            spacing: 5,
+            lineWidth: 0.2,
+            color: "#c8c8c8",
+            margin: { top: 10, right: 10, bottom: 10, left: 10 }
+          });
+          assert("count-mode filename uses square counts", window.PaperPresets.makeFilename(countState) === "graph-a4-portrait-20x30.pdf");
 
           const state = window.PaperPresets.sanitizeState({
             paperType: "graph",

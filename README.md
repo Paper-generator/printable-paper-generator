@@ -4,10 +4,11 @@ Static web app that generates printable paper (graph, dot grid, lined, handwriti
 
 ## Features
 
-- Paper types: graph, dot grid, lined, handwriting
+- Paper types: graph, dot grid, ruled, handwriting
+- Grid sizing for graph and dot paper: by millimeter size or by exact square count (wide × tall)
 - Page sizes: A4 and US Letter, portrait or landscape
-- Custom spacing, margins, line thickness, and color (mm)
-- Live `<canvas>` preview using the same drawing logic as the PDF
+- Custom margins, line thickness, and color (mm)
+- Live `<canvas>` preview with fit and fixed zoom levels, using the same drawing logic as the PDF
 - PDF download (1 page, real size) and print action
 - Responsive desktop/mobile layout
 - Static SEO basics: title, description, Open Graph, canonical, `robots.txt`, `sitemap.xml`
@@ -36,11 +37,11 @@ node -e "const fs=require('fs'),vm=require('vm');global.window=global;vm.runInTh
 
 ### Browser smoke test
 
-Open `tests/browser-smoke.html` directly or serve the repository and open it. It checks script loading, canvas rendering, live UI updates, validation messages, handwriting controls, and the A4 PDF MediaBox in Edge/Chrome. The test page is self-contained, so it does not need an iframe or a server.
+Open `tests/browser-smoke.html` directly or serve the repository and open it. It checks script loading, canvas rendering, live UI updates, validation messages, grid-by-count controls, handwriting controls, zoom, and the A4 PDF MediaBox in Edge/Chrome. The test page is self-contained, so it does not need an iframe or a server.
 
 ### Source checks
 
-Run `node tests/source-check.js` to verify the minimal layout constraints (FAQ removed, old marketing copy removed, no soft radial background) and `node tests/grid-layout.js` to verify complete square grid cells without edge gaps or slivers.
+Run `node tests/source-check.js` to verify the current design constraints (FAQ removed, old marketing copy removed, warm flat background, serif headings, radio-based page controls, square-count controls). Run `node tests/grid-layout.js` to verify complete square grid cells without edge gaps or slivers, including the exact wide × tall square-count mode and its validation.
 
 ## Files
 
@@ -54,7 +55,11 @@ Run `node tests/source-check.js` to verify the minimal layout constraints (FAQ r
 - `tests/source-check.js` — checks the minimal design constraints
 - `tests/grid-layout.js` — checks complete, square, closed grid cells at non-divisible sizes
 
-Grid layouts fit a whole number of square cells inside the usable area and center the resulting closed grid. This avoids both open cells at the right/bottom edges and thin sliver cells when spacing does not divide the area evenly.
+Grid layouts fit a whole number of square cells inside the usable area and center the resulting closed grid. In square-count mode the grid uses exactly the requested number of columns and rows, keeps cells square, and scales the cell size to fit. This avoids open cells at the right/bottom edges and thin sliver cells when spacing does not divide the area evenly.
+
+## Design
+
+The interface uses a warm paper-and-ink palette, serif headings, visual paper-type cards, and segmented radio controls for page size, orientation, and grid sizing instead of the older numbered technical layout.
 
 ## Deployment
 

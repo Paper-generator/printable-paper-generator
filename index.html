@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Printable Graph Paper Generator (A4/Letter) – Free, No Upload</title>
-  <meta name="description" content="Generate graph paper, dot grid, lined, and handwriting sheets in A4 or Letter. Set margins and spacing in millimeters, then download a real-size PDF. Runs locally in your browser.">
+  <title>Printable Paper Generator – Graph, Dot, Ruled &amp; Handwriting (A4/Letter)</title>
+  <meta name="description" content="Make printable graph paper, dot grids, ruled sheets, and handwriting practice paper in A4 or Letter. Choose the number of squares wide and tall, set margins, and download a real-size PDF. Runs entirely in your browser.">
   <meta name="robots" content="index,follow">
   <meta name="color-scheme" content="light">
   <link rel="canonical" href="https://paper-generator.github.io/printable-paper-generator/">
-  <meta property="og:title" content="Printable Graph Paper Generator – Free, No Upload">
-  <meta property="og:description" content="Generate graph, dot grid, lined, and handwriting paper in your browser. Download a real-size PDF. No files uploaded.">
+  <meta property="og:title" content="Printable Paper Generator – Graph, Dot, Ruled &amp; Handwriting">
+  <meta property="og:description" content="Make custom graph paper and dot grids by square count or size. Download a real-size PDF. No uploads, no account.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://paper-generator.github.io/printable-paper-generator/">
   <meta property="og:image" content="https://paper-generator.github.io/printable-paper-generator/assets/og-image.svg">
@@ -27,91 +27,117 @@
     <div class="wrap header-inner">
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="2.5" y="2.5" width="19" height="19" rx="3" fill="#fff" stroke="#111"/>
-            <path d="M8 2.5v19M16 2.5v19M2.5 8h19M2.5 16h19" stroke="#c8c8c8" stroke-width="0.8"/>
-            <rect x="8" y="8" width="8" height="8" fill="#2f5bea"/>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="2.5" fill="#fffdf8" stroke="#26211b" stroke-width="1.4"/>
+            <path d="M8 2.5v19M13 2.5v19M18 2.5v19M2.5 8h19M2.5 13h19M2.5 18h19" stroke="#c9bfae" stroke-width="0.9"/>
+            <rect x="8" y="8" width="5" height="5" fill="#b4492a"/>
           </svg>
         </div>
-        <div>
-          <p class="eyebrow">LOCAL / MM / PDF</p>
-          <h1 class="site-title">Paper Generator</h1>
-        </div>
+        <h1 class="site-title">Printable Paper</h1>
       </div>
-      <div class="header-meta" aria-hidden="true">
-        <span>A4</span>
-        <span>LETTER</span>
-        <span>1:1</span>
-      </div>
+      <p class="header-note">A4 &amp; Letter · Print at 1:1</p>
     </div>
   </header>
 
   <main class="wrap main-layout">
     <section class="panel controls-panel" aria-labelledby="controls-heading">
       <div class="panel-head">
-        <p class="panel-kicker">01 / Setup</p>
-        <h2 id="controls-heading">Settings</h2>
+        <h2 id="controls-heading">Paper settings</h2>
       </div>
 
       <form id="controls-form" class="controls-form" novalidate>
-        <div class="field">
-          <label for="paperType">Paper type</label>
-          <select id="paperType" name="paperType">
-            <option value="graph">Graph paper</option>
-            <option value="dot">Dot grid</option>
-            <option value="lined">Lined / ruled</option>
-            <option value="handwriting">Handwriting</option>
-          </select>
-        </div>
+        <fieldset class="fieldset">
+          <legend>Paper type</legend>
+          <div class="paper-types">
+            <label class="type-card">
+              <input type="radio" name="paperType" value="graph" checked>
+              <span class="type-thumb thumb-graph" aria-hidden="true"></span>
+              <span class="type-name">Graph</span>
+            </label>
+            <label class="type-card">
+              <input type="radio" name="paperType" value="dot">
+              <span class="type-thumb thumb-dot" aria-hidden="true"></span>
+              <span class="type-name">Dot grid</span>
+            </label>
+            <label class="type-card">
+              <input type="radio" name="paperType" value="lined">
+              <span class="type-thumb thumb-lined" aria-hidden="true"></span>
+              <span class="type-name">Ruled</span>
+            </label>
+            <label class="type-card">
+              <input type="radio" name="paperType" value="handwriting">
+              <span class="type-thumb thumb-handwriting" aria-hidden="true"></span>
+              <span class="type-name">Handwriting</span>
+            </label>
+          </div>
+        </fieldset>
 
         <div class="field-row">
-          <div class="field">
-            <label for="pageSize">Page size</label>
-            <select id="pageSize" name="pageSize">
-              <option value="a4">A4 (210 × 297 mm)</option>
-              <option value="letter">Letter (8.5 × 11 in)</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="orientation">Orientation</label>
-            <select id="orientation" name="orientation">
-              <option value="portrait">Portrait</option>
-              <option value="landscape">Landscape</option>
-            </select>
-          </div>
+          <fieldset class="fieldset">
+            <legend>Page size</legend>
+            <div class="segment">
+              <label><input type="radio" name="pageSize" value="a4" checked><span>A4</span></label>
+              <label><input type="radio" name="pageSize" value="letter"><span>Letter</span></label>
+            </div>
+          </fieldset>
+          <fieldset class="fieldset">
+            <legend>Orientation</legend>
+            <div class="segment">
+              <label><input type="radio" name="orientation" value="portrait" checked><span>Portrait</span></label>
+              <label><input type="radio" name="orientation" value="landscape"><span>Landscape</span></label>
+            </div>
+          </fieldset>
         </div>
-
-        <p class="hint" id="page-size-hint">A4: 210 × 297 mm (portrait)</p>
+        <p class="hint" id="page-size-hint">A4 · 210 × 297 mm · portrait</p>
 
         <div class="divider"></div>
 
-        <div class="field-row" id="spacing-row">
-          <div class="field">
-            <label for="spacing">Grid spacing (mm)</label>
+        <fieldset class="fieldset" id="grid-mode-wrap">
+          <legend>Grid sizing</legend>
+          <div class="segment">
+            <label><input type="radio" name="gridMode" value="spacing" checked><span>By size (mm)</span></label>
+            <label><input type="radio" name="gridMode" value="count"><span>By square count</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field-row" id="sizing-row">
+          <div class="field" id="spacing-field">
+            <label for="spacing" id="spacing-label">Square size (mm)</label>
             <input id="spacing" name="spacing" type="number" min="1" max="50" step="0.5" value="5" inputmode="decimal">
           </div>
-          <div class="field">
-            <label for="lineWidth">Thickness (mm)</label>
-            <input id="lineWidth" name="lineWidth" type="number" min="0.1" max="2" step="0.1" value="0.2" inputmode="decimal">
+          <div class="field" id="cols-field" hidden>
+            <label for="cols">Squares wide</label>
+            <input id="cols" name="cols" type="number" min="1" max="200" step="1" value="38" inputmode="numeric">
+          </div>
+          <div class="field" id="rows-field" hidden>
+            <label for="rows">Squares tall</label>
+            <input id="rows" name="rows" type="number" min="1" max="300" step="1" value="55" inputmode="numeric">
           </div>
         </div>
+        <p class="hint grid-hint" id="grid-hint" hidden></p>
 
-        <div class="field">
-          <label for="color">Color</label>
-          <div class="color-inputs">
-            <input id="color" name="color" type="color" value="#c8c8c8" aria-label="Pick line color">
-            <input id="colorHex" name="colorHex" type="text" value="#c8c8c8" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Line color hex value">
+        <div class="field-row">
+          <div class="field">
+            <label for="lineWidth">Line thickness (mm)</label>
+            <input id="lineWidth" name="lineWidth" type="number" min="0.1" max="2" step="0.1" value="0.2" inputmode="decimal">
+          </div>
+          <div class="field">
+            <span class="label-like">Line color</span>
+            <div class="color-inputs">
+              <input id="color" name="color" type="color" value="#c8c8c8" aria-label="Pick line color">
+              <input id="colorHex" name="colorHex" type="text" value="#c8c8c8" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Line color hex value">
+            </div>
           </div>
         </div>
 
         <div class="divider"></div>
 
         <fieldset class="fieldset">
-          <legend>Margins (mm)</legend>
+          <legend>Margins</legend>
           <div class="uniform-row">
             <label class="checkbox-label">
               <input id="uniformMargin" type="checkbox" name="uniformMargin">
-              <span>Same on all sides</span>
+              <span>Use the same margin on all sides</span>
             </label>
           </div>
           <div class="margin-grid">
@@ -137,20 +163,20 @@
         <div id="handwriting-controls" class="handwriting-controls" hidden>
           <div class="divider"></div>
           <fieldset class="fieldset">
-            <legend>Handwriting layout</legend>
+            <legend>Handwriting guides</legend>
             <div class="field-row">
               <div class="field">
                 <label for="lineHeight">Line height (mm)</label>
                 <input id="lineHeight" name="lineHeight" type="number" min="4" max="40" step="0.5" value="10" inputmode="decimal">
               </div>
               <div class="field">
-                <label for="blockGap">Block gap (mm)</label>
+                <label for="blockGap">Gap between rows (mm)</label>
                 <input id="blockGap" name="blockGap" type="number" min="0" max="30" step="0.5" value="8" inputmode="decimal">
               </div>
             </div>
             <div class="field">
               <div class="label-row">
-                <label for="midlineRatio">Midline</label>
+                <label for="midlineRatio">Midline position</label>
                 <span class="value-badge" id="midlineRatioValue">50%</span>
               </div>
               <input id="midlineRatio" name="midlineRatio" type="range" min="20" max="80" step="1" value="50">
@@ -163,7 +189,7 @@
         <div class="actions">
           <button type="button" class="btn btn-primary" id="downloadBtn">
             <span class="btn-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 19h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </span>
             Download PDF
           </button>
@@ -173,18 +199,16 @@
 
         <p class="privacy-note">
           <span class="privacy-dot" aria-hidden="true"></span>
-          Local only. No upload.
+          Nothing is uploaded. Everything is made in this browser.
         </p>
       </form>
     </section>
 
     <section class="panel preview-panel" aria-labelledby="preview-heading">
       <div class="panel-head preview-head">
-        <div>
-          <p class="panel-kicker">02 / Output</p>
-          <h2 id="preview-heading">Preview</h2>
-        </div>
+        <h2 id="preview-heading">Preview</h2>
         <div class="preview-tools">
+          <p class="preview-meta" id="preview-meta">A4 portrait · 210 × 297 mm</p>
           <label class="zoom-label" for="previewZoom">Zoom
             <select id="previewZoom" name="previewZoom">
               <option value="fit" selected>Fit</option>
@@ -196,7 +220,6 @@
               <option value="2">200%</option>
             </select>
           </label>
-          <p class="preview-meta" id="preview-meta">A4 portrait · 210 × 297 mm</p>
         </div>
       </div>
 
@@ -205,17 +228,15 @@
           <canvas id="preview-canvas" class="preview-canvas" width="595" height="842" aria-label="Paper preview" role="img"></canvas>
         </div>
       </div>
-      <p class="preview-footnote">Screen view is scaled. PDF export is 1:1.</p>
+      <p class="preview-footnote">Preview is scaled to fit. The PDF is exported at actual size.</p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap footer-inner">
-      <span>LOCAL</span>
-      <span>MM UNITS</span>
-      <span>1:1 PDF</span>
+      <span>Printable Paper</span>
+      <span>Free to use · No account needed</span>
     </div>
   </footer>
 </body>
 </html>
-

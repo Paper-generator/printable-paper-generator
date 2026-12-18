@@ -110,10 +110,18 @@
     };
   }
 
-  function getGridMetrics(area, spacing) {
-    const safeSpacing = Math.max(0.1, Number(spacing) || 5);
-    const cols = Math.max(1, Math.floor((area.width + 1e-6) / safeSpacing));
-    const rows = Math.max(1, Math.floor((area.height + 1e-6) / safeSpacing));
+  function getGridMetrics(area, state) {
+    const countMode = state.gridMode === "count" && root.PaperPresets.supportsCountMode(state.paperType);
+    let cols;
+    let rows;
+    if (countMode) {
+      cols = Math.max(1, Math.round(Number(state.cols) || 1));
+      rows = Math.max(1, Math.round(Number(state.rows) || 1));
+    } else {
+      const safeSpacing = Math.max(0.1, Number(state.spacing) || 5);
+      cols = Math.max(1, Math.floor((area.width + 1e-6) / safeSpacing));
+      rows = Math.max(1, Math.floor((area.height + 1e-6) / safeSpacing));
+    }
     // Use one square cell size that fits both axes, then center the complete grid
     // inside the usable area. This keeps every outer cell closed (no slivers).
     const cell = Math.min(area.width / cols, area.height / rows);
@@ -130,13 +138,25 @@
     };
   }
 
+  function getLayoutInfo(state) {
+    const dims = getPageDimensions(state);
+    const area = getArea(state, dims.width, dims.height);
+    const grid = getGridMetrics(area, state);
+    return {
+      cols: grid.cols,
+      rows: grid.rows,
+      cell: grid.cell,
+      width: grid.x1 - grid.x0,
+      height: grid.y1 - grid.y0,
+    };
+  }
+
   function drawGraph(renderer, state, pageW, pageH) {
     const area = getArea(state, pageW, pageH);
-    const spacing = Number(state.spacing);
     const opts = { width: Number(state.lineWidth), color: state.color };
     if (area.width < 0 || area.height < 0) return;
 
-    const grid = getGridMetrics(area, spacing);
+    const grid = getGridMetrics(area, state);
     for (let i = 0; i <= grid.cols; i++) {
       const x = grid.x0 + i * grid.cell;
       renderer.line(x, grid.y0, x, grid.y1, opts);
@@ -149,12 +169,11 @@
 
   function drawDots(renderer, state, pageW, pageH) {
     const area = getArea(state, pageW, pageH);
-    const spacing = Number(state.spacing);
     const r = Math.max(0.15, Number(state.lineWidth) / 2);
     const color = state.color;
     if (area.width < 0 || area.height < 0) return;
 
-    const grid = getGridMetrics(area, spacing);
+    const grid = getGridMetrics(area, state);
     for (let j = 0; j <= grid.rows; j++) {
       const y = grid.y0 + j * grid.cell;
       for (let i = 0; i <= grid.cols; i++) {
@@ -284,6 +303,7 @@
   root.PaperRender = {
     createCanvasRenderer: createCanvasRenderer,
     createPdfRenderer: createPdfRenderer,
+    getLayoutInfo: getLayoutInfo,
     drawPaper: drawPaper,
     renderToCanvas: renderToCanvas,
     renderToPdf: renderToPdf,

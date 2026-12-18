@@ -1,12 +1,5 @@
 ﻿<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-  <defs>
-    <style>
-      .bg{fill:#fbfdfb;stroke:#6a8f72;stroke-width:2}
-      .grid{stroke:#9fbea7;stroke-width:1.2}
-      .accent{fill:#eaf3ec;stroke:#5e8668;stroke-width:2}
-    </style>
-  </defs>
-  <rect x="8" y="8" width="48" height="48" rx="10" class="bg"/>
-  <path class="grid" d="M20 8v48M32 8v48M44 8v48M8 20h48M8 32h48M8 44h48"/>
-  <rect x="22" y="22" width="20" height="20" rx="3" class="accent"/>
+  <rect x="6" y="6" width="52" height="52" rx="12" fill="#fbf8f2" stroke="#26211b" stroke-width="3"/>
+  <path d="M22 6v52M32 6v52M42 6v52M6 22h52M6 32h52M6 42h52" stroke="#d5cbbb" stroke-width="2"/>
+  <rect x="22" y="22" width="20" height="20" rx="2" fill="#b4492a"/>
 </svg>

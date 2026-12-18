@@ -10,12 +10,34 @@
 
   function $(id) { return document.getElementById(id); }
 
+  function getRadio(name, fallback) {
+    const el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : fallback;
+  }
+
+  function setRadio(name, value) {
+    const inputs = document.querySelectorAll('input[name="' + name + '"]');
+    let matched = false;
+    Array.prototype.forEach.call(inputs, function (input) {
+      const on = input.value === value;
+      input.checked = on;
+      if (on) matched = true;
+    });
+    if (!matched && inputs.length) inputs[0].checked = true;
+  }
+
   function cacheEls() {
     els.form = $("controls-form");
-    els.paperType = $("paperType");
-    els.pageSize = $("pageSize");
-    els.orientation = $("orientation");
+    els.sizingRow = $("sizing-row");
     els.spacing = $("spacing");
+    els.spacingField = $("spacing-field");
+    els.spacingLabel = $("spacing-label");
+    els.cols = $("cols");
+    els.rows = $("rows");
+    els.colsField = $("cols-field");
+    els.rowsField = $("rows-field");
+    els.gridModeWrap = $("grid-mode-wrap");
+    els.gridHint = $("grid-hint");
     els.lineWidth = $("lineWidth");
     els.color = $("color");
     els.colorHex = $("colorHex");
@@ -29,7 +51,6 @@
     els.midlineRatioValue = $("midlineRatioValue");
     els.blockGap = $("blockGap");
     els.handwritingControls = $("handwriting-controls");
-    els.spacingRow = $("spacing-row");
     els.canvas = $("preview-canvas");
     els.previewMeta = $("preview-meta");
     els.previewZoom = $("previewZoom");
@@ -54,35 +75,59 @@
       .replace(/'/g, "&#39;");
   }
 
+  function updateGridHint() {
+    if (!els.gridHint) return;
+    const supportsCount = P.supportsCountMode(state.paperType);
+    els.gridHint.hidden = !supportsCount;
+    if (!supportsCount) return;
+    const info = R.getLayoutInfo(state);
+    const gridSize = info.cols + " × " + info.rows + " squares";
+    if (state.gridMode === "count") {
+      els.gridHint.textContent = "Each square is " + fmtMm(info.cell) + " mm. Grid: " + gridSize + ".";
+    } else {
+      els.gridHint.textContent = "Fits " + gridSize + " at " + fmtMm(info.cell) + " mm each.";
+    }
+  }
+
   function updateConditionalControls() {
     const isHandwriting = state.paperType === "handwriting";
+    const supportsCount = P.supportsCountMode(state.paperType);
+    const isCount = supportsCount && state.gridMode === "count";
+
     els.handwritingControls.hidden = !isHandwriting;
-    const label = els.spacingRow.querySelector("label");
-    if (isHandwriting) {
-      label.textContent = "Grid spacing (not used)";
-    } else if (state.paperType === "dot") {
-      label.textContent = "Dot spacing (mm)";
+    els.gridModeWrap.hidden = !supportsCount;
+    if (els.sizingRow) els.sizingRow.hidden = isHandwriting;
+    els.spacingField.hidden = isHandwriting || isCount;
+    els.colsField.hidden = !isCount;
+    els.rowsField.hidden = !isCount;
+
+    if (state.paperType === "dot") {
+      els.spacingLabel.textContent = "Dot spacing (mm)";
     } else if (state.paperType === "lined") {
-      label.textContent = "Line spacing (mm)";
+      els.spacingLabel.textContent = "Line spacing (mm)";
     } else {
-      label.textContent = "Grid spacing (mm)";
+      els.spacingLabel.textContent = "Square size (mm)";
     }
-    els.spacing.disabled = isHandwriting;
-    els.spacingRow.classList.toggle("muted-row", isHandwriting);
+
+    updateGridHint();
   }
 
   function updatePageHint() {
     const dims = P.getPageDimensions(state);
     const label = state.pageSize === "letter" ? "Letter" : "A4";
-    els.pageSizeHint.textContent = label + ": " + fmtMm(dims.width) + " × " + fmtMm(dims.height) + " mm (" + state.orientation + ")";
-    els.previewMeta.textContent = label + " " + state.orientation + " · " + fmtMm(dims.width) + " × " + fmtMm(dims.height) + " mm · margins " + state.margin.top + "/" + state.margin.right + "/" + state.margin.bottom + "/" + state.margin.left + " mm";
+    const typeName = P.PAPER_TYPES[state.paperType] || "Paper";
+    els.pageSizeHint.textContent = label + " · " + fmtMm(dims.width) + " × " + fmtMm(dims.height) + " mm · " + state.orientation;
+    els.previewMeta.textContent = typeName + " · " + label + " " + state.orientation + " · " + fmtMm(dims.width) + " × " + fmtMm(dims.height) + " mm";
   }
 
   function syncFormFromState() {
-    els.paperType.value = state.paperType;
-    els.pageSize.value = state.pageSize;
-    els.orientation.value = state.orientation;
+    setRadio("paperType", state.paperType);
+    setRadio("pageSize", state.pageSize);
+    setRadio("orientation", state.orientation);
+    setRadio("gridMode", state.gridMode);
     els.spacing.value = state.spacing;
+    els.cols.value = state.cols;
+    els.rows.value = state.rows;
     els.lineWidth.value = state.lineWidth;
     els.color.value = state.color;
     els.colorHex.value = state.color;
@@ -100,10 +145,13 @@
 
   function readStateFromForm() {
     return {
-      paperType: els.paperType.value,
-      pageSize: els.pageSize.value,
-      orientation: els.orientation.value,
+      paperType: getRadio("paperType", state.paperType),
+      pageSize: getRadio("pageSize", state.pageSize),
+      orientation: getRadio("orientation", state.orientation),
+      gridMode: getRadio("gridMode", "spacing"),
       spacing: parseFloat(els.spacing.value),
+      cols: parseFloat(els.cols.value),
+      rows: parseFloat(els.rows.value),
       lineWidth: parseFloat(els.lineWidth.value),
       color: P.normalizeHexColor(els.colorHex.value || els.color.value, state.color),
       margin: {
@@ -219,18 +267,41 @@
       }
     }
 
-    if (target === els.paperType) {
-      const nextDefaults = P.getDefaults(els.paperType.value);
-      nextDefaults.pageSize = state.pageSize;
-      nextDefaults.orientation = state.orientation;
-      nextDefaults.margin = JSON.parse(JSON.stringify(state.margin));
-      nextDefaults.color = state.color;
-      nextDefaults.lineWidth = state.lineWidth;
+    if (target.name === "paperType") {
+      const prev = state;
+      const newType = target.value;
+      const nextDefaults = P.getDefaults(newType);
+      nextDefaults.pageSize = prev.pageSize;
+      nextDefaults.orientation = prev.orientation;
+      nextDefaults.margin = JSON.parse(JSON.stringify(prev.margin));
+      nextDefaults.color = prev.color;
+      nextDefaults.lineWidth = prev.lineWidth;
+      if (P.supportsCountMode(prev.paperType) && P.supportsCountMode(newType)) {
+        nextDefaults.gridMode = prev.gridMode;
+        nextDefaults.spacing = prev.spacing;
+        nextDefaults.cols = prev.cols;
+        nextDefaults.rows = prev.rows;
+      }
       state = P.sanitizeState(nextDefaults);
       lastValidState = JSON.parse(JSON.stringify(state));
       showErrors({});
       syncFormFromState();
       scheduleRender(true);
+      return;
+    }
+
+    if (target.name === "gridMode") {
+      if (target.value === "count") {
+        const dims = P.getPageDimensions(state);
+        const typedSpacing = parseFloat(els.spacing.value);
+        const spacing = Number.isFinite(typedSpacing) && typedSpacing >= 1 && typedSpacing <= 50 ? typedSpacing : state.spacing;
+        const areaW = dims.width - state.margin.left - state.margin.right;
+        const areaH = dims.height - state.margin.top - state.margin.bottom;
+        const limits = P.COUNT_LIMITS;
+        els.cols.value = P.clamp(Math.floor(areaW / spacing), limits.colsMin, limits.colsMax);
+        els.rows.value = P.clamp(Math.floor(areaH / spacing), limits.rowsMin, limits.rowsMax);
+      }
+      applyState(readStateFromForm(), { render: true, immediate: true });
       return;
     }
 
@@ -244,7 +315,11 @@
     }
 
     const next = readStateFromForm();
-    applyState(next, { render: true, syncForm: false, immediate: target.type === "color" || target.tagName === "SELECT" });
+    applyState(next, {
+      render: true,
+      syncForm: false,
+      immediate: target.type === "color" || target.tagName === "SELECT" || target.type === "radio",
+    });
   }
 
   function onFormBlur(e) {
