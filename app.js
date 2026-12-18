@@ -32,6 +32,7 @@
     els.spacingRow = $("spacing-row");
     els.canvas = $("preview-canvas");
     els.previewMeta = $("preview-meta");
+    els.previewZoom = $("previewZoom");
     els.downloadBtn = $("downloadBtn");
     els.printBtn = $("printBtn");
     els.resetBtn = $("resetBtn");
@@ -141,13 +142,18 @@
     debounceTimer = setTimeout(function () { doRender(); }, 120);
   }
 
+  function getPreviewZoom() {
+    if (!els.previewZoom) return "fit";
+    return els.previewZoom.value || "fit";
+  }
+
   function doRender() {
     if (renderQueued) return;
     renderQueued = true;
     requestAnimationFrame(function () {
       renderQueued = false;
       try {
-        R.renderToCanvas(els.canvas, state, { maxHeight: window.innerHeight * 0.72 });
+        R.renderToCanvas(els.canvas, state, { maxHeight: window.innerHeight * 0.72, zoom: getPreviewZoom() });
         updatePageHint();
       } catch (err) {
         console.error("Render failed", err);
@@ -362,6 +368,9 @@
     els.downloadBtn.addEventListener("click", handleDownload);
     els.printBtn.addEventListener("click", handlePrint);
     els.resetBtn.addEventListener("click", handleReset);
+    if (els.previewZoom) {
+      els.previewZoom.addEventListener("change", function () { scheduleRender(true); });
+    }
     window.addEventListener("resize", onResize);
 
     requestAnimationFrame(function () { doRender(); });

@@ -512,6 +512,34 @@ input[type="range"] {
   flex-wrap: wrap;
 }
 
+.preview-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.zoom-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.zoom-label select {
+  width: auto;
+  min-width: 88px;
+  height: 32px;
+  padding: 4px 28px 4px 8px;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
 .preview-meta {
   margin: 0;
   padding: 6px 8px;

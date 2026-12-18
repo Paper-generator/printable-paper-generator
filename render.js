@@ -236,12 +236,23 @@
     const dims = getPageDimensions(state);
     const pageW = dims.width;
     const pageH = dims.height;
-    const container = canvas.parentElement;
-    const padding = options.padding || 24;
-    const availW = Math.max(200, (container ? container.clientWidth : 600) - padding * 2);
-    const availH = Math.max(200, (options.maxHeight || (window.innerHeight * 0.72)) - padding * 2);
+    const stage = canvas.closest(".preview-stage") || (canvas.parentElement ? canvas.parentElement.parentElement : null);
+    const stageStyle = stage ? window.getComputedStyle(stage) : null;
+    const padX = stageStyle ? (parseFloat(stageStyle.paddingLeft) || 0) + (parseFloat(stageStyle.paddingRight) || 0) : 48;
+    const padY = stageStyle ? (parseFloat(stageStyle.paddingTop) || 0) + (parseFloat(stageStyle.paddingBottom) || 0) : 48;
+    const borderX = stageStyle ? (parseFloat(stageStyle.borderLeftWidth) || 0) + (parseFloat(stageStyle.borderRightWidth) || 0) : 2;
+    const availW = Math.max(160, ((stage ? stage.clientWidth : 600) - padX - borderX));
+    const availH = Math.max(160, ((options.maxHeight || (window.innerHeight * 0.72)) - padY));
 
-    const scale = Math.min(availW / pageW, availH / pageH);
+    const fitScale = Math.min(availW / pageW, availH / pageH);
+    const zoom = options.zoom;
+    let scale;
+    if (zoom && zoom !== "fit") {
+      const z = Number(zoom);
+      scale = (96 / 25.4) * (Number.isFinite(z) && z > 0 ? z : 1);
+    } else {
+      scale = fitScale;
+    }
     const cssW = Math.floor(pageW * scale);
     const cssH = Math.floor(pageH * scale);
 

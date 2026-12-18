@@ -39,7 +39,8 @@
   </form>
   <p id="page-size-hint"></p>
   <p id="preview-meta"></p>
-  <div><canvas id="preview-canvas" width="595" height="842"></canvas></div>
+  <select id="previewZoom"><option value="fit" selected>Fit</option><option value="1">100%</option><option value="2">200%</option></select>
+  <div id="preview-stage" style="width:420px;padding:10px;border:1px solid #ccc;overflow:auto"><div class="paper-shadow"><canvas id="preview-canvas" width="595" height="842"></canvas></div></div>
 
   <script>
     (function () {
@@ -112,6 +113,19 @@
           await wait(50);
           assert("handwriting controls visible", document.getElementById("handwriting-controls").hidden === false);
           assert("spacing disabled for handwriting", document.getElementById("spacing").disabled === true);
+
+          const zoom = document.getElementById("previewZoom");
+          const stage = document.getElementById("preview-stage");
+          zoom.value = "fit";
+          fire(zoom, "change");
+          await wait(50);
+          const fitW = parseInt(canvas.style.width, 10);
+          assert("fit renders within stage", fitW > 0 && fitW <= stage.clientWidth);
+          zoom.value = "2";
+          fire(zoom, "change");
+          await wait(50);
+          const zoomW = parseInt(canvas.style.width, 10);
+          assert("200% zoom larger than fit", zoomW > fitW + 100);
 
           const state = window.PaperPresets.sanitizeState({
             paperType: "graph",
